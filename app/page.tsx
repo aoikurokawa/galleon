@@ -40,9 +40,13 @@ const EXPOSED = (s: KeyStatus) => STATUS[s].rank <= 2;
 
 const SYSTEMS: { id: SystemId; label: string; blurb: string }[] = [
   { id: "stakenet", label: "StakeNet", blurb: "Steward, Validator History and the JitoSOL stake pool." },
-  { id: "restaking", label: "Restaking", blurb: "Restaking + Vault programs, global configs, and every NCN / operator / vault." },
+  { id: "restaking", label: "Restaking", blurb: "Jito Restaking program: config, and every NCN and operator with their admin roles." },
+  { id: "vault", label: "Vault", blurb: "Jito Vault program: config, protocol fee wallet, and every vault with its admin roles." },
   { id: "interceptor", label: "Interceptor", blurb: "Stake Deposit Interceptor: the JitoSOL stake_deposit_authority and its deposit gates." },
   { id: "tiprouter", label: "Tip Router", blurb: "Tip Router NCN: program, NCN admins, config admins, fee wallets, and every operator voter that decides MEV merkle roots." },
+  { id: "tippayment", label: "Tip Payment", blurb: "Tip Payment: the 8 tip accounts searchers pay into, and the per-slot tip receiver / block builder." },
+  { id: "tipdistribution", label: "Tip Distribution", blurb: "Tip Distribution: config, merkle-root upload config, and the uploader on every validator's tip distribution account." },
+  { id: "pfdistribution", label: "Priority Fee Distribution", blurb: "Priority Fee Distribution: config, merkle-root upload config, and the uploader on every validator's priority fee distribution account." },
   { id: "whitelist", label: "Whitelist", blurb: "Jito Whitelist Management: admins, whitelisted signers, and the interceptor gates that consume it." },
 ];
 
@@ -338,7 +342,7 @@ function EntityBoard({ entities, filter }: { entities: EntityRow[]; filter: "all
     <section className="mt-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">NCNs, operators &amp; vaults</h3>
+          <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">{kinds.map((k) => `${k}s`).join(", ")}</h3>
           <p className="text-xs text-zinc-500">
             Each entity owns its admin roles; Jito can&apos;t rotate them. Click a row for per-role keys. JITO = administered by a Jito-controlled key.
           </p>

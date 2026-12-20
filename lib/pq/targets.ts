@@ -23,6 +23,12 @@ export const TIP_ROUTER = {
   ncn: "jtoF4epChkmd75V2kxXSmywatczAomDqKu6VfWUQocT",
 } as const;
 
+export const MEV_PROGRAMS = {
+  tipPayment: "T1pyyaTNZsKv2WcRAB8oVnk93mLJw2XzjtVYqCsaHqt",
+  tipDistribution: "4R3gSG8BpU4t19KYj8CfnbtRpnT8gtk4dvTHxVRwc2r7",
+  priorityFeeDistribution: "Priority6weCZ5HwDn29NxLFpb7TDp2iLZ6XKc5e8d3",
+} as const;
+
 export const MINT_NAMES: Record<string, string> = {
   J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn: "JitoSOL",
   jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL: "JTO",
@@ -77,6 +83,12 @@ export const JITO_KEYS: string[] = [
 export const ADDRESS_NOTES: Record<string, string> = {
   "5eosrve6LktMZgVNszYzebgmmC7BjLK8NoWyRQtcmGTF":
     "Jito DAO native treasury. Also the JitoSOL pool manager + manager fee wallet.",
+  "8F4jGUmxF36vQ6yabnsxX6AQVXdKBhs8kGSUuRKSg8Xt":
+    "Tip Router config PDA (NCN jtoF…). Roots are written by consensus of operator voters — see the Tip Router tab.",
+  "4R3gSG8BpU4t19KYj8CfnbtRpnT8gtk4dvTHxVRwc2r7":
+    "This is the Tip Distribution program ID itself — validators set it as uploader by mistake. No usable signer, so these accounts can never get a root (tips expire to the DAO).",
+  GZctHpWXmsZC1YHACTGGcHhYxjdRqQvTpYkb9LMvxDib:
+    "Legacy Jito Labs merkle-root uploader (pre-Tip Router). Still the upload authority on TDAs that were never migrated.",
 };
 
 export const KNOWN_PROGRAM_NAMES: Record<string, string> = {
@@ -91,6 +103,9 @@ export const KNOWN_PROGRAM_NAMES: Record<string, string> = {
   "5TAiuAh3YGDbwjEruC1ZpXTJWdNDS7Ur7VeqNNiHMmGV": "Stake Deposit Interceptor",
   Wh1tea995dSzf9q4bmUCPM8s6URjT1HWMrp771bLW7G: "Jito Whitelist Management",
   RouterBmuRBkPUbgEDMtdvTZ75GBdSREZR5uGUxxxpb: "Tip Router",
+  T1pyyaTNZsKv2WcRAB8oVnk93mLJw2XzjtVYqCsaHqt: "Tip Payment",
+  "4R3gSG8BpU4t19KYj8CfnbtRpnT8gtk4dvTHxVRwc2r7": "Tip Distribution",
+  Priority6weCZ5HwDn29NxLFpb7TDp2iLZ6XKc5e8d3: "Priority Fee Distribution",
   [SYSTEM_PROGRAM]: "System",
 };
 
@@ -268,5 +283,39 @@ export const TIP_ROUTER_CHECKLIST: ChecklistItem[] = [
       "switchboard_set_weight is permissionless but trusts Switchboard oracle signatures, which are classical. Weight manipulation shifts consensus power between vaults — track Switchboard's PQ plan, or fall back to admin_set_weight with a PQ weight_table_admin.",
     refs: ["program/src/switchboard_set_weight.rs", "program/src/admin_set_weight.rs"],
     status: "blocked",
+  },
+];
+
+export const MEV_CHECKLIST: ChecklistItem[] = [
+  {
+    id: "leader-permissionless",
+    title: "change_tip_receiver / change_block_builder are permissionless",
+    detail:
+      "Any signer can call them; safety comes from the leader sequencing them at the start of its block (Jito-Solana). Tips therefore inherit the security of validator identity keys and the block engine ↔ validator auth, all Ed25519 today. Track Agave/Jito-Solana identity + gossip migration.",
+    refs: ["programs/tip-payment/src/lib.rs:169-230"],
+    status: "blocked",
+  },
+  {
+    id: "legacy-uploader",
+    title: "Retire the legacy merkle-root uploader on unmigrated TDAs",
+    detail:
+      "TDAs whose upload authority is still the original Jito Labs key can have their root set by that single key. migrate_tda_merkle_root_upload_authority moves them to the Tip Router PDA; validators that chose their own uploader must rotate it themselves.",
+    refs: ["programs/tip-distribution/src/lib.rs:325-345", "programs/priority-fee-distribution/src/lib.rs:318"],
+    status: "todo",
+  },
+  {
+    id: "upload-config-authority",
+    title: "MerkleRootUploadConfig authority can redirect future roots",
+    detail:
+      "update_merkle_root_upload_config (signed by Config.authority) sets override_authority — the key every migrated TDA trusts. Tip Distribution's authority is the DAO; Priority Fee Distribution's is a multisig. Both must be PQ before the Tip Router voters matter.",
+    refs: ["programs/tip-distribution/src/lib.rs:309", "programs/priority-fee-distribution/src/lib.rs:302"],
+    status: "todo",
+  },
+  {
+    id: "pf-cli-compute-budget",
+    title: "Priority-fee-distribution CLI uses ComputeBudget instructions",
+    detail: "TxV2 ignores ComputeBudget instructions; move CU limit / price to the TxV2 header config.",
+    refs: ["priority-fee-distribution-cli/src/main.rs:447"],
+    status: "todo",
   },
 ];
