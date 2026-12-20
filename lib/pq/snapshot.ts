@@ -1,4 +1,5 @@
 import { RPC_URL, getSlot } from "./rpc";
+import { buildBamBoost } from "./bamboost";
 import { buildInterceptor } from "./interceptor";
 import { buildPriorityFeeDistribution, buildTipDistribution, buildTipPayment } from "./mev";
 import { buildRestaking, buildVault } from "./restaking";
@@ -17,6 +18,7 @@ const BUILDERS: Record<SystemId, (errors: string[]) => Promise<SystemData>> = {
   tippayment: buildTipPayment,
   tipdistribution: buildTipDistribution,
   pfdistribution: buildPriorityFeeDistribution,
+  bamboost: buildBamBoost,
 };
 
 export const SYSTEMS = Object.keys(BUILDERS) as SystemId[];

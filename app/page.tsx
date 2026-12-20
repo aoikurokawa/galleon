@@ -47,6 +47,7 @@ const SYSTEMS: { id: SystemId; label: string; blurb: string }[] = [
   { id: "tippayment", label: "Tip Payment", blurb: "Tip Payment: the 8 tip accounts searchers pay into, and the per-slot tip receiver / block builder." },
   { id: "tipdistribution", label: "Tip Distribution", blurb: "Tip Distribution: config, merkle-root upload config, and the uploader on every validator's tip distribution account." },
   { id: "pfdistribution", label: "Priority Fee Distribution", blurb: "Priority Fee Distribution: config, merkle-root upload config, and the uploader on every validator's priority fee distribution account." },
+  { id: "bamboost", label: "BAM Boost", blurb: "BAM Boost: admin, keeper that publishes boost merkle roots, fee receiver, and clawback receivers." },
   { id: "whitelist", label: "Whitelist", blurb: "Jito Whitelist Management: admins, whitelisted signers, and the interceptor gates that consume it." },
 ];
 
