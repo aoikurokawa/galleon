@@ -42,6 +42,7 @@ const SYSTEMS: { id: SystemId; label: string; blurb: string }[] = [
   { id: "stakenet", label: "StakeNet", blurb: "Steward, Validator History and the JitoSOL stake pool." },
   { id: "restaking", label: "Restaking", blurb: "Restaking + Vault programs, global configs, and every NCN / operator / vault." },
   { id: "interceptor", label: "Interceptor", blurb: "Stake Deposit Interceptor: the JitoSOL stake_deposit_authority and its deposit gates." },
+  { id: "tiprouter", label: "Tip Router", blurb: "Tip Router NCN: program, NCN admins, config admins, fee wallets, and every operator voter that decides MEV merkle roots." },
   { id: "whitelist", label: "Whitelist", blurb: "Jito Whitelist Management: admins, whitelisted signers, and the interceptor gates that consume it." },
 ];
 
@@ -326,7 +327,7 @@ function EntityRowView({ e }: { e: EntityRow }) {
 function EntityBoard({ entities, filter }: { entities: EntityRow[]; filter: "all" | "action" }) {
   const [kind, setKind] = useState<"all" | EntityRow["kind"]>("all");
   const [q, setQ] = useState("");
-  const kinds = ["NCN", "Operator", "Vault"] as const;
+  const kinds = (["NCN", "Operator", "Vault"] as const).filter((k) => entities.some((e) => e.kind === k));
   const visible = entities
     .filter((e) => kind === "all" || e.kind === kind)
     .filter((e) => filter === "all" || NEEDS_ACTION(e.status))
@@ -345,7 +346,7 @@ function EntityBoard({ entities, filter }: { entities: EntityRow[]; filter: "all
         <div className="flex items-center gap-2 text-xs">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name / address"
             className="w-48 rounded-md border border-zinc-200 bg-transparent px-2 py-1 dark:border-zinc-800" />
-          {(["all", ...kinds] as const).map((k) => (
+          {(["all", ...kinds] as ("all" | EntityRow["kind"])[]).map((k) => (
             <button key={k} onClick={() => setKind(k)}
               className={`rounded-md px-2.5 py-1 ${kind === k ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"}`}>
               {k === "all" ? "All" : `${k}s`} <span className="opacity-60">{k === "all" ? entities.length : entities.filter((e) => e.kind === k).length}</span>

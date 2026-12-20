@@ -2,6 +2,7 @@ import { RPC_URL, getSlot } from "./rpc";
 import { buildInterceptor } from "./interceptor";
 import { buildRestaking } from "./restaking";
 import { buildStakenet } from "./stakenet";
+import { buildTipRouter } from "./tiprouter";
 import { buildWhitelist } from "./whitelist";
 import type { Snapshot, SystemData, SystemId } from "./types";
 
@@ -10,6 +11,7 @@ const BUILDERS: Record<SystemId, (errors: string[]) => Promise<SystemData>> = {
   restaking: buildRestaking,
   interceptor: buildInterceptor,
   whitelist: buildWhitelist,
+  tiprouter: buildTipRouter,
 };
 
 export const SYSTEMS = Object.keys(BUILDERS) as SystemId[];
