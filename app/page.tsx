@@ -419,6 +419,10 @@ export default function Dashboard() {
 
   const snap = snaps[system] ?? null;
 
+  useEffect(() => {
+    document.title = `${SYSTEMS.find((s) => s.id === system)!.label} · Jito PQ Readiness`;
+  }, [system]);
+
   const stats = useMemo(() => {
     const rows = snap?.rows ?? [];
     const ents = snap?.entities ?? [];
