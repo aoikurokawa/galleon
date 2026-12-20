@@ -29,6 +29,8 @@ export const MEV_PROGRAMS = {
   priorityFeeDistribution: "Priority6weCZ5HwDn29NxLFpb7TDp2iLZ6XKc5e8d3",
 } as const;
 
+export const BAM_BOOST_PROGRAM = "BoostxbPp2ENYHGcTLYt1obpcY13HE4NojdqNWdzqSSb";
+
 export const MINT_NAMES: Record<string, string> = {
   J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn: "JitoSOL",
   jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL: "JTO",
@@ -104,6 +106,7 @@ export const KNOWN_PROGRAM_NAMES: Record<string, string> = {
   Wh1tea995dSzf9q4bmUCPM8s6URjT1HWMrp771bLW7G: "Jito Whitelist Management",
   RouterBmuRBkPUbgEDMtdvTZ75GBdSREZR5uGUxxxpb: "Tip Router",
   T1pyyaTNZsKv2WcRAB8oVnk93mLJw2XzjtVYqCsaHqt: "Tip Payment",
+  BoostxbPp2ENYHGcTLYt1obpcY13HE4NojdqNWdzqSSb: "BAM Boost",
   "4R3gSG8BpU4t19KYj8CfnbtRpnT8gtk4dvTHxVRwc2r7": "Tip Distribution",
   Priority6weCZ5HwDn29NxLFpb7TDp2iLZ6XKc5e8d3: "Priority Fee Distribution",
   [SYSTEM_PROGRAM]: "System",
@@ -316,6 +319,40 @@ export const MEV_CHECKLIST: ChecklistItem[] = [
     title: "Priority-fee-distribution CLI uses ComputeBudget instructions",
     detail: "TxV2 ignores ComputeBudget instructions; move CU limit / price to the TxV2 header config.",
     refs: ["priority-fee-distribution-cli/src/main.rs:447"],
+    status: "todo",
+  },
+];
+
+export const BAM_BOOST_CHECKLIST: ChecklistItem[] = [
+  {
+    id: "keeper-sets-roots",
+    title: "Keeper alone publishes every BAM Boost merkle root",
+    detail:
+      "initialize_merkle_distributor is gated only by config.keeper and writes the root + max_total_claim, so the keeper decides who can claim each epoch's boost. It also runs deposit_sol and transfer_token. A single forged keeper key redirects rewards until admin rotates it.",
+    refs: ["program/src/instructions/initialize_merkle_distributor.rs:125-150", "program/src/instructions/set_keeper.rs"],
+    status: "todo",
+  },
+  {
+    id: "admin-drains-fee-receiver",
+    title: "Admin can move funds out of the fee receiver and edit distributors",
+    detail:
+      "transfer_sol (admin) moves SOL out of the fee_receiver PDA; update_merkle_distributor (admin) changes epochs on live distributors. Admin is the Squads multisig — its members must be PQ.",
+    refs: ["program/src/instructions/transfer_sol.rs:35-49", "program/src/instructions/update_merkle_distributor.rs:43-69"],
+    status: "todo",
+  },
+  {
+    id: "keeper-compute-budget",
+    title: "Keeper sets priority fees via ComputeBudget instructions",
+    detail: "TxV2 ignores ComputeBudget instructions — keeper txs would silently pay 0 priority fee. Move to TxV2 header config.",
+    refs: ["keeper/src/keeper.rs:76"],
+    status: "todo",
+  },
+  {
+    id: "claimants",
+    title: "Claimants are validator-side Ed25519 wallets",
+    detail:
+      "claim requires the claimant to sign (address = to.owner). Unclaimed boosts are clawed back after the claim window, so a forged claimant key only steals that claimant's share — but every claimant needs an ML-DSA path (off-curve owners must be allowed for the receiving ATA).",
+    refs: ["program/src/instructions/claim.rs:66-115"],
     status: "todo",
   },
 ];

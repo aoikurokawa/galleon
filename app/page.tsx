@@ -39,15 +39,17 @@ const NEEDS_ACTION = (s: KeyStatus) => STATUS[s].rank <= 4;
 const EXPOSED = (s: KeyStatus) => STATUS[s].rank <= 2;
 
 const SYSTEMS: { id: SystemId; label: string; blurb: string }[] = [
-  { id: "stakenet", label: "StakeNet", blurb: "Steward, Validator History and the JitoSOL stake pool." },
-  { id: "restaking", label: "Restaking", blurb: "Jito Restaking program: config, and every NCN and operator with their admin roles." },
-  { id: "vault", label: "Vault", blurb: "Jito Vault program: config, protocol fee wallet, and every vault with its admin roles." },
-  { id: "interceptor", label: "Interceptor", blurb: "Stake Deposit Interceptor: the JitoSOL stake_deposit_authority and its deposit gates." },
-  { id: "tiprouter", label: "Tip Router", blurb: "Tip Router NCN: program, NCN admins, config admins, fee wallets, and every operator voter that decides MEV merkle roots." },
   { id: "tippayment", label: "Tip Payment", blurb: "Tip Payment: the 8 tip accounts searchers pay into, and the per-slot tip receiver / block builder." },
   { id: "tipdistribution", label: "Tip Distribution", blurb: "Tip Distribution: config, merkle-root upload config, and the uploader on every validator's tip distribution account." },
   { id: "pfdistribution", label: "Priority Fee Distribution", blurb: "Priority Fee Distribution: config, merkle-root upload config, and the uploader on every validator's priority fee distribution account." },
+  { id: "steward", label: "Steward", blurb: "StakeNet Steward: program, steward config authorities, and the JitoSOL stake pool it manages." },
+  { id: "validatorhistory", label: "Validator History", blurb: "StakeNet Validator History: program, config admin, and the oracle keys that publish validator data." },
+  { id: "interceptor", label: "Interceptor", blurb: "Stake Deposit Interceptor: the JitoSOL stake_deposit_authority and its deposit gates." },
   { id: "whitelist", label: "Whitelist", blurb: "Jito Whitelist Management: admins, whitelisted signers, and the interceptor gates that consume it." },
+  { id: "restaking", label: "Restaking", blurb: "Jito Restaking program: config, and every NCN and operator with their admin roles." },
+  { id: "vault", label: "Vault", blurb: "Jito Vault program: config, protocol fee wallet, and every vault with its admin roles." },
+  { id: "tiprouter", label: "Tip Router", blurb: "Tip Router NCN: program, NCN admins, config admins, fee wallets, and every operator voter that decides MEV merkle roots." },
+  { id: "bamboost", label: "BAM Boost", blurb: "BAM Boost: admin, keeper that publishes boost merkle roots, fee receiver, and clawback receivers." },
 ];
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
@@ -386,7 +388,7 @@ function emptyCounts() {
 }
 
 export default function Dashboard() {
-  const [system, setSystem] = useState<SystemId>("stakenet");
+  const [system, setSystem] = useState<SystemId>("tippayment");
   const [snaps, setSnaps] = useState<Partial<Record<SystemId, Snapshot>>>({});
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -394,7 +396,8 @@ export default function Dashboard() {
   const [filter, setFilter] = useState<"all" | "action">("all");
 
   useEffect(() => {
-    const fromHash = window.location.hash.slice(1) as SystemId;
+    const raw = window.location.hash.slice(1);
+    const fromHash = (raw === "stakenet" ? "steward" : raw) as SystemId; // old link
     if (SYSTEMS.some((s) => s.id === fromHash)) setSystem(fromHash);
   }, []);
 
