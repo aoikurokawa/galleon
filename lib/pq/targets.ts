@@ -18,6 +18,11 @@ export const INTERCEPTOR_PROGRAMS = {
   whitelist: "Wh1tea995dSzf9q4bmUCPM8s6URjT1HWMrp771bLW7G",
 } as const;
 
+export const TIP_ROUTER = {
+  program: "RouterBmuRBkPUbgEDMtdvTZ75GBdSREZR5uGUxxxpb",
+  ncn: "jtoF4epChkmd75V2kxXSmywatczAomDqKu6VfWUQocT",
+} as const;
+
 export const MINT_NAMES: Record<string, string> = {
   J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn: "JitoSOL",
   jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL: "JTO",
@@ -29,7 +34,9 @@ export const MINT_NAMES: Record<string, string> = {
 };
 
 /** Optional display names for NCNs / operators / vaults, keyed by account address. */
-export const ENTITY_NAMES: Record<string, string> = {};
+export const ENTITY_NAMES: Record<string, string> = {
+  jtoF4epChkmd75V2kxXSmywatczAomDqKu6VfWUQocT: "TipRouter NCN",
+};
 
 export const SYSTEM_PROGRAM = "11111111111111111111111111111111";
 export const SQUADS_V4 = "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf";
@@ -83,6 +90,7 @@ export const KNOWN_PROGRAM_NAMES: Record<string, string> = {
   SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy: "SPL Stake Pool",
   "5TAiuAh3YGDbwjEruC1ZpXTJWdNDS7Ur7VeqNNiHMmGV": "Stake Deposit Interceptor",
   Wh1tea995dSzf9q4bmUCPM8s6URjT1HWMrp771bLW7G: "Jito Whitelist Management",
+  RouterBmuRBkPUbgEDMtdvTZ75GBdSREZR5uGUxxxpb: "Tip Router",
   [SYSTEM_PROGRAM]: "System",
 };
 
@@ -218,5 +226,47 @@ export const WHITELIST_CHECKLIST: ChecklistItem[] = [
       "Each interceptor gate stores jito_whitelist_management_program_id and its authority can repoint it. Migrating the admins alone is not enough — the gate authorities (Consumers group) must be PQ too.",
     refs: ["stake_deposit_interceptor/src/processor.rs:245-249"],
     status: "todo",
+  },
+];
+
+export const TIP_ROUTER_CHECKLIST: ChecklistItem[] = [
+  {
+    id: "voter-hot-keys",
+    title: "Operator voter keys decide every tip-distribution merkle root",
+    detail:
+      "cast_vote requires the operator's `voter` to sign; once a ballot reaches consensus, set_merkle_root is permissionless and writes the root into every validator's TipDistributionAccount. Forging ≥ 2/3 of stake-weighted voters redirects MEV rewards. Every voter must move to ML-DSA and the vote tx must fit 8,192 B with one PQ signature.",
+    refs: ["program/src/cast_vote.rs:22-49", "program/src/set_merkle_root.rs"],
+    status: "todo",
+  },
+  {
+    id: "operator-cli-1232",
+    title: "Operator CLI hardcodes the 1,232 B legacy packet cap",
+    detail:
+      "reclaim.rs MAX_TRANSACTION_SIZE = 1232 and the admin CLI batches by PACKET_DATA_SIZE. With one 3,734 B ML-DSA-44 signature nothing fits; make the limit version-aware (8,192 B for TxV2).",
+    refs: ["tip-router-operator-cli/src/reclaim.rs:33", "cli/src/ported/transactions.rs:260"],
+    status: "todo",
+  },
+  {
+    id: "operator-cli-priority-fees",
+    title: "Operator CLI sets priority fees via ComputeBudget instructions",
+    detail: "TxV2 ignores ComputeBudget instructions — votes and claims would silently pay 0 priority fee. Move to TxV2 header config.",
+    refs: ["tip-router-operator-cli/src/priority_fees.rs:11-13"],
+    status: "todo",
+  },
+  {
+    id: "tie-breaker",
+    title: "Tie-breaker admin can pick the winning ballot when consensus stalls",
+    detail:
+      "admin_set_tie_breaker lets one key choose the merkle root after epochs_before_stall. It is a single point of control over rewards in the failure path — treat it like the voter set.",
+    refs: ["program/src/admin_set_tie_breaker.rs"],
+    status: "todo",
+  },
+  {
+    id: "switchboard-weights",
+    title: "Vote weights can come from Switchboard oracle feeds",
+    detail:
+      "switchboard_set_weight is permissionless but trusts Switchboard oracle signatures, which are classical. Weight manipulation shifts consensus power between vaults — track Switchboard's PQ plan, or fall back to admin_set_weight with a PQ weight_table_admin.",
+    refs: ["program/src/switchboard_set_weight.rs", "program/src/admin_set_weight.rs"],
+    status: "blocked",
   },
 ];
