@@ -78,7 +78,7 @@ export type ChecklistItem = {
   status: "blocked" | "todo" | "done";
 };
 
-export type SystemId = "stakenet" | "restaking" | "vault" | "interceptor" | "whitelist" | "tiprouter" | "tippayment" | "tipdistribution" | "pfdistribution" | "bamboost";
+export type SystemId = "steward" | "validatorhistory" | "restaking" | "vault" | "interceptor" | "whitelist" | "tiprouter" | "tippayment" | "tipdistribution" | "pfdistribution" | "bamboost";
 
 export type EntityRole = {
   role: string;

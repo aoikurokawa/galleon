@@ -3,7 +3,7 @@ import { SYSTEMS, getSnapshot } from "@/lib/pq/snapshot";
 import type { SystemId } from "@/lib/pq/types";
 
 export async function GET(req: NextRequest) {
-  const system = (req.nextUrl.searchParams.get("system") ?? "stakenet") as SystemId;
+  const system = (req.nextUrl.searchParams.get("system") ?? "tippayment") as SystemId;
   if (!SYSTEMS.includes(system)) {
     return Response.json({ error: `unknown system: ${system}` }, { status: 400 });
   }

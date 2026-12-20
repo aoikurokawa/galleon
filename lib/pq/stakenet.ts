@@ -77,17 +77,24 @@ function parseStakePool(d: Uint8Array): Slot[] {
   ];
 }
 
-export async function buildStakenet(errors: string[]): Promise<SystemData> {
-  const vhConfig = await pda(PROGRAMS.validatorHistory, ["config"]);
-  const [[stewardCfg, vhCfg, pool], upgrade] = await Promise.all([
-    getMultipleAccounts([STEWARD_CONFIG, vhConfig, JITOSOL_STAKE_POOL]),
+async function signersOf(program: string, errors: string[]): Promise<SystemData["recentSigners"]> {
+  try {
+    return await recentSigners([program]);
+  } catch (e) {
+    errors.push(`recent signers: ${(e as Error).message}`);
+    return [];
+  }
+}
+
+const checklistFor = (ids: string[]) => STAKENET_CHECKLIST.filter((c) => ids.includes(c.id));
+
+/** Steward program + the JitoSOL stake pool it manages as staker. */
+export async function buildSteward(errors: string[]): Promise<SystemData> {
+  const [[stewardCfg, pool], upgrade] = await Promise.all([
+    getMultipleAccounts([STEWARD_CONFIG, JITOSOL_STAKE_POOL]),
     upgradeAuthoritySlots(
-      [
-        { id: "steward", program: PROGRAMS.steward, label: "Steward",
-          description: "Can replace the program that routes JitoSOL stake. Most valuable key in StakeNet." },
-        { id: "validatorHistory", program: PROGRAMS.validatorHistory, label: "Validator History",
-          description: "Can replace the program that feeds validator scoring data." },
-      ],
+      [{ id: "steward", program: PROGRAMS.steward, label: "Steward",
+         description: "Can replace the program that routes JitoSOL stake. Most valuable key in StakeNet." }],
       errors,
     ),
   ]);
@@ -95,17 +102,30 @@ export async function buildStakenet(errors: string[]): Promise<SystemData> {
   const slots: Slot[] = [...upgrade];
   if (stewardCfg) slots.push(...parseStewardConfig(stewardCfg.data));
   else errors.push("Steward config not found");
-  if (vhCfg) slots.push(...parseVhConfig(vhCfg.data));
-  else errors.push("Validator History config not found");
   if (pool) slots.push(...parseStakePool(pool.data));
   else errors.push("JitoSOL stake pool not found");
 
-  const rows = await classifySlots(slots, errors);
-  let signers: SystemData["recentSigners"] = [];
-  try {
-    signers = await recentSigners([PROGRAMS.steward, PROGRAMS.validatorHistory]);
-  } catch (e) {
-    errors.push(`recent signers: ${(e as Error).message}`);
-  }
-  return { rows, entities: [], recentSigners: signers, checklist: STAKENET_CHECKLIST };
+  const [rows, signers] = await Promise.all([classifySlots(slots, errors), signersOf(PROGRAMS.steward, errors)]);
+  return { rows, entities: [], recentSigners: signers,
+    checklist: checklistFor(["txv2-priority-fees", "txv2-size", "ticket-authority"]) };
+}
+
+export async function buildValidatorHistory(errors: string[]): Promise<SystemData> {
+  const vhConfig = await pda(PROGRAMS.validatorHistory, ["config"]);
+  const [[vhCfg], upgrade] = await Promise.all([
+    getMultipleAccounts([vhConfig]),
+    upgradeAuthoritySlots(
+      [{ id: "validatorHistory", program: PROGRAMS.validatorHistory, label: "Validator History",
+         description: "Can replace the program that feeds validator scoring data." }],
+      errors,
+    ),
+  ]);
+
+  const slots: Slot[] = [...upgrade];
+  if (vhCfg) slots.push(...parseVhConfig(vhCfg.data));
+  else errors.push("Validator History config not found");
+
+  const [rows, signers] = await Promise.all([classifySlots(slots, errors), signersOf(PROGRAMS.validatorHistory, errors)]);
+  return { rows, entities: [], recentSigners: signers,
+    checklist: checklistFor(["gossip-ed25519", "txv2-priority-fees", "txv2-size"]) };
 }

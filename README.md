@@ -4,7 +4,7 @@ Live mainnet view of every authority guarding StakeNet (Steward, Validator Histo
 stake pool), Jito Restaking (Restaking + Vault programs, configs, every NCN / operator / vault) and the
 Stake Deposit Interceptor, Jito Whitelist Management, the Tip Router NCN and the
 Tip Payment / Tip Distribution / Priority Fee Distribution programs,
-classified by post-quantum exposure. Tabs: `/#stakenet`, `/#restaking`, `/#vault`, `/#interceptor`, `/#tiprouter`, `/#tippayment`, `/#tipdistribution`, `/#pfdistribution`, `/#bamboost`, `/#whitelist`.
+classified by post-quantum exposure. Tabs: `/#tippayment`, `/#tipdistribution`, `/#pfdistribution`, `/#steward`, `/#validatorhistory`, `/#interceptor`, `/#whitelist`, `/#restaking`, `/#vault`, `/#tiprouter`, `/#bamboost`.
 
 ```bash
 pnpm install
@@ -13,7 +13,7 @@ SOLANA_RPC_URL=https://<private-rpc> pnpm dev   # defaults to api.mainnet-beta (
 
 - `app/api/status/route.ts` – snapshot endpoint (server-side cache 15s, Squads resolution 10m, recent signers 2m)
 - `app/page.tsx` – dashboard, polls every 30s
-- `lib/pq/snapshot.ts` – per-system snapshot + cache (`/api/status?system=stakenet|restaking|vault|interceptor|tiprouter|tippayment|tipdistribution|pfdistribution|bamboost|whitelist`)
+- `lib/pq/snapshot.ts` – per-system snapshot + cache (`/api/status?system=tippayment|tipdistribution|pfdistribution|steward|validatorhistory|interceptor|whitelist|restaking|vault|tiprouter|bamboost`)
 - `lib/pq/chain.ts` – shared classification: curve check, Squads v4 vaults, SPL Governance treasuries (council members)
 - `lib/pq/stakenet.ts`, `lib/pq/restaking.ts`, `lib/pq/interceptor.ts`, `lib/pq/whitelist.ts`, `lib/pq/tiprouter.ts`, `lib/pq/mev.ts`, `lib/pq/bamboost.ts` – account layouts per system
 - `lib/pq/targets.ts` – addresses, `KNOWN_MULTISIGS`, `KNOWN_GOVERNANCES`, `ENTITY_NAMES`, `JITO_KEYS`, checklists (edit by hand)
