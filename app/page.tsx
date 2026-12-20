@@ -41,6 +41,8 @@ const EXPOSED = (s: KeyStatus) => STATUS[s].rank <= 2;
 const SYSTEMS: { id: SystemId; label: string; blurb: string }[] = [
   { id: "stakenet", label: "StakeNet", blurb: "Steward, Validator History and the JitoSOL stake pool." },
   { id: "restaking", label: "Restaking", blurb: "Restaking + Vault programs, global configs, and every NCN / operator / vault." },
+  { id: "interceptor", label: "Interceptor", blurb: "Stake Deposit Interceptor: the JitoSOL stake_deposit_authority and its deposit gates." },
+  { id: "whitelist", label: "Whitelist", blurb: "Jito Whitelist Management: admins, whitelisted signers, and the interceptor gates that consume it." },
 ];
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;

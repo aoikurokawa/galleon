@@ -1,8 +1,9 @@
 # Jito PQ Readiness Dashboard
 
 Live mainnet view of every authority guarding StakeNet (Steward, Validator History, JitoSOL
-stake pool) and Jito Restaking (Restaking + Vault programs, configs, every NCN / operator / vault),
-classified by post-quantum exposure. Tabs: `/#stakenet`, `/#restaking`.
+stake pool), Jito Restaking (Restaking + Vault programs, configs, every NCN / operator / vault) and the
+Stake Deposit Interceptor and Jito Whitelist Management,
+classified by post-quantum exposure. Tabs: `/#stakenet`, `/#restaking`, `/#interceptor`, `/#whitelist`.
 
 ```bash
 pnpm install
@@ -11,9 +12,9 @@ SOLANA_RPC_URL=https://<private-rpc> pnpm dev   # defaults to api.mainnet-beta (
 
 - `app/api/status/route.ts` – snapshot endpoint (server-side cache 15s, Squads resolution 10m, recent signers 2m)
 - `app/page.tsx` – dashboard, polls every 30s
-- `lib/pq/snapshot.ts` – per-system snapshot + cache (`/api/status?system=stakenet|restaking`)
+- `lib/pq/snapshot.ts` – per-system snapshot + cache (`/api/status?system=stakenet|restaking|interceptor|whitelist`)
 - `lib/pq/chain.ts` – shared classification: curve check, Squads v4 vaults, SPL Governance treasuries (council members)
-- `lib/pq/stakenet.ts`, `lib/pq/restaking.ts` – account layouts per system
+- `lib/pq/stakenet.ts`, `lib/pq/restaking.ts`, `lib/pq/interceptor.ts`, `lib/pq/whitelist.ts` – account layouts per system
 - `lib/pq/targets.ts` – addresses, `KNOWN_MULTISIGS`, `KNOWN_GOVERNANCES`, `ENTITY_NAMES`, `JITO_KEYS`, checklists (edit by hand)
 
 Classification: on-curve → Ed25519 key exists. Off-curve → resolved as an SPL Governance native

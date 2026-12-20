@@ -78,7 +78,7 @@ export type ChecklistItem = {
   status: "blocked" | "todo" | "done";
 };
 
-export type SystemId = "stakenet" | "restaking";
+export type SystemId = "stakenet" | "restaking" | "interceptor" | "whitelist";
 
 export type EntityRole = {
   role: string;
