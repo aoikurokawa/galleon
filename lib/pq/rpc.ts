@@ -117,3 +117,32 @@ export async function mapLimit<T, R>(
   );
   return out;
 }
+
+/** getProgramAccounts filtered by the 1-byte jito_bytemuck discriminator at offset 0. */
+export async function getProgramAccountsByDiscriminator(
+  program: string,
+  discriminator: number,
+): Promise<{ pubkey: string; account: RawAccount }[]> {
+  const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  if (discriminator < 1 || discriminator > 57) throw new Error("discriminator out of base58 single-char range");
+  const r = await call<{ pubkey: string; account: WireAccount }[]>("getProgramAccounts", [
+    program,
+    {
+      encoding: "base64",
+      commitment: "confirmed",
+      filters: [{ memcmp: { offset: 0, bytes: ALPHABET[discriminator] } }],
+    },
+  ]);
+  return r.map((x) => ({ pubkey: x.pubkey, account: decode(x.account)! }));
+}
+
+export async function getProgramAccounts(
+  program: string,
+  filters: unknown[],
+): Promise<{ pubkey: string; account: RawAccount }[]> {
+  const r = await call<{ pubkey: string; account: WireAccount }[]>("getProgramAccounts", [
+    program,
+    { encoding: "base64", commitment: "confirmed", filters },
+  ]);
+  return r.map((x) => ({ pubkey: x.pubkey, account: decode(x.account)! }));
+}
