@@ -1,11 +1,15 @@
 import { RPC_URL, getSlot } from "./rpc";
+import { buildInterceptor } from "./interceptor";
 import { buildRestaking } from "./restaking";
 import { buildStakenet } from "./stakenet";
+import { buildWhitelist } from "./whitelist";
 import type { Snapshot, SystemData, SystemId } from "./types";
 
 const BUILDERS: Record<SystemId, (errors: string[]) => Promise<SystemData>> = {
   stakenet: buildStakenet,
   restaking: buildRestaking,
+  interceptor: buildInterceptor,
+  whitelist: buildWhitelist,
 };
 
 export const SYSTEMS = Object.keys(BUILDERS) as SystemId[];

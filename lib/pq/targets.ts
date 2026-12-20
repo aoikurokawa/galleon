@@ -13,6 +13,11 @@ export const RESTAKING_PROGRAMS = {
   vault: "Vau1t6sLNxnzB7ZDsef8TLbPLfyZMYXH8WTNqUdm9g8",
 } as const;
 
+export const INTERCEPTOR_PROGRAMS = {
+  interceptor: "5TAiuAh3YGDbwjEruC1ZpXTJWdNDS7Ur7VeqNNiHMmGV",
+  whitelist: "Wh1tea995dSzf9q4bmUCPM8s6URjT1HWMrp771bLW7G",
+} as const;
+
 export const MINT_NAMES: Record<string, string> = {
   J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn: "JitoSOL",
   jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL: "JTO",
@@ -77,6 +82,7 @@ export const KNOWN_PROGRAM_NAMES: Record<string, string> = {
   [SQUADS_V3]: "Squads v3",
   SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy: "SPL Stake Pool",
   "5TAiuAh3YGDbwjEruC1ZpXTJWdNDS7Ur7VeqNNiHMmGV": "Stake Deposit Interceptor",
+  Wh1tea995dSzf9q4bmUCPM8s6URjT1HWMrp771bLW7G: "Jito Whitelist Management",
   [SYSTEM_PROGRAM]: "System",
 };
 
@@ -157,6 +163,60 @@ export const RESTAKING_CHECKLIST: ChecklistItem[] = [
     detail:
       "Voters sign every consensus round (e.g. TipRouter). They must move to ML-DSA and their vote txs must fit 8,192 B with one PQ signature. Any NCN program that verifies operator signatures off-chain with Ed25519 needs a scheme-agnostic path.",
     refs: ["restaking_core/src/operator.rs:42"],
+    status: "todo",
+  },
+];
+
+export const INTERCEPTOR_CHECKLIST: ChecklistItem[] = [
+  {
+    id: "ts-ata-offcurve",
+    title: "depositStake.ts derives the receiver ATA without allowOwnerOffCurve",
+    detail:
+      "getAssociatedTokenAddressSync(poolMint, authorizedPubkey) throws TokenOwnerOffCurveError for ML-DSA-44 wallets (all off-curve) and for PDA / Squads owners today. Pass allowOwnerOffCurve = true.",
+    refs: ["package/src/depositStake.ts:137"],
+    status: "todo",
+  },
+  {
+    id: "ts-ephemeral-base",
+    title: "Every deposit carries a second signer (ephemeral `base` keypair)",
+    detail:
+      "DepositStake signs with Keypair.generate() as the DepositReceipt PDA seed. Fine as Ed25519 (65 B) next to one ML-DSA fee payer (≈3.9 KB total), but if wallets/SDKs force PQ for all signers the tx carries 2 × 3,734 B. Consider deriving the receipt from (owner, nonce) instead of a signer.",
+    refs: ["package/src/depositStake.ts:130", "stake_deposit_interceptor/src/instruction.rs:119"],
+    status: "todo",
+  },
+  {
+    id: "authority-swaps-whitelist-program",
+    title: "Gate authority can repoint jito_whitelist_management_program_id",
+    detail:
+      "UpdateStakePoolDepositStakeAuthority can swap the whitelist program, so the gate authority alone can define who is whitelisted. Treat it as at least as sensitive as the whitelist admins.",
+    refs: ["stake_deposit_interceptor/src/processor.rs:245-249"],
+    status: "todo",
+  },
+];
+
+export const WHITELIST_CHECKLIST: ChecklistItem[] = [
+  {
+    id: "whitelist-1-of-n",
+    title: "Whitelist admin set is 1-of-N",
+    detail:
+      "Any single admin can add a whitelisted signer, and whitelisted signers deposit / withdraw via the *_Whitelisted paths. Security = weakest admin key. Any admin can also remove every other admin (only self-removal is blocked), so one forged key can lock the rest out. Migrate every admin, or collapse to one PQ multisig / add a threshold.",
+    refs: ["jito-whitelist-management/core/src/whitelist.rs:20-22"],
+    status: "todo",
+  },
+  {
+    id: "whitelist-hot-signers",
+    title: "Whitelisted signers are hot keys that sign deposits / withdrawals",
+    detail:
+      "They must move to ML-DSA, and the whitelisted deposit/withdraw txs must fit 8,192 B with one PQ signature (3,734 B). Rotation is AddToWhitelist(new) then RemoveFromWhitelist(old) — no downtime needed.",
+    refs: ["jito-whitelist-management/program/src/add_to_whitelist.rs", "stake_deposit_interceptor/src/processor.rs:593-660"],
+    status: "todo",
+  },
+  {
+    id: "whitelist-consumer-override",
+    title: "Consumer gates can bypass the whitelist admins",
+    detail:
+      "Each interceptor gate stores jito_whitelist_management_program_id and its authority can repoint it. Migrating the admins alone is not enough — the gate authorities (Consumers group) must be PQ too.",
+    refs: ["stake_deposit_interceptor/src/processor.rs:245-249"],
     status: "todo",
   },
 ];
