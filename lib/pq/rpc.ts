@@ -139,10 +139,11 @@ export async function getProgramAccountsByDiscriminator(
 export async function getProgramAccounts(
   program: string,
   filters: unknown[],
+  dataSlice?: { offset: number; length: number },
 ): Promise<{ pubkey: string; account: RawAccount }[]> {
   const r = await call<{ pubkey: string; account: WireAccount }[]>("getProgramAccounts", [
     program,
-    { encoding: "base64", commitment: "confirmed", filters },
+    { encoding: "base64", commitment: "confirmed", filters, ...(dataSlice ? { dataSlice } : {}) },
   ]);
   return r.map((x) => ({ pubkey: x.pubkey, account: decode(x.account)! }));
 }
